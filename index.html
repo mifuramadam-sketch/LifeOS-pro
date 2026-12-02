@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeOS Pro — Shaxsiy Rivojlanish Ekotizimi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Yuqori Header, Profil va Til Tanlash -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1 id="ui-brand-title">✨ LifeOS Pro</h1>
+        <p id="live-date">Sana yuklanmoqda...</p>
+      </div>
+
+      <div class="status-group">
+        <!-- Joriy Foydalanuvchi Profili va Almashtirish -->
+        <div id="user-profile-box" class="clock-pill" style="display: flex; align-items: center; gap: 8px;">
+          <span>👤 <strong id="current-profile-name">Mehmon</strong></span>
+          <button type="button" id="switch-profile-btn" class="btn-voice" style="padding: 4px 8px; font-size: 0.8rem;" title="Profilni almashtirish / Yangi profil">
+            🔄 Profil
+          </button>
+        </div>
+
+        <!-- Tilni tanlash menyusi -->
+        <select id="lang-select" class="lang-select" title="Tilni tanlang / Select Language / Выбрать язык">
+          <option value="uz">🇺🇿 O'zbekcha</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="ru">🇷🇺 Русский</option>
+        </select>
+
+        <div class="crystal-box" title="4 kun kirmasangiz kristallar nolga tushadi!">
+          <span class="crystal-icon">💎</span>
+          <div>
+            <strong id="streak-count">1 kun</strong>
+            <small id="streak-warning">Faol seriya</small>
+          </div>
+        </div>
+
+        <button id="voice-test-btn" class="btn-voice">🔊 Ovoz</button>
+        <div id="live-clock" class="clock-pill">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- Sahifa Tugmalari -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active tab-blue" data-target="page-habits" id="nav-habits">🔥 Odatlar</button>
+      <button class="tab-btn tab-forest" data-target="page-garden" id="nav-garden">🌳 Odat Bog'i</button>
+      <button class="tab-btn tab-purple" data-target="page-timetable" id="nav-timetable">📅 Time Table</button>
+      <button class="tab-btn tab-orange" data-target="page-pomodoro" id="nav-pomo">⏱️ Pomodoro</button>
+      <button class="tab-btn tab-emerald" data-target="page-stats" id="nav-stats">📊 Grafiklar</button>
+      <button class="tab-btn tab-pink" data-target="page-steps" id="nav-steps">👟 Qadam & Kalendar</button>
+      <button class="tab-btn tab-indigo" data-target="page-journal" id="nav-journal">🏆 Yutuq & Kundalik</button>
+    </nav>
+
+    <!-- 1-SAHIFA: ODATLAR -->
+    <main id="page-habits" class="tab-page active">
+      <div class="white-card">
+        <div class="section-head">
+          <h2 id="h-habits-title">30 Kunlik Odatlar Matritsasi</h2>
+          <span id="habit-percent" class="pill-badge bg-emerald">0% bajarildi</span>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-bar"></div></div>
+        <form id="habit-form" class="inline-form">
+          <input type="text" id="habit-input" placeholder="Yangi odat nomini yozing..." required>
+          <button type="submit" id="h-add-habit" class="action-btn bg-emerald">+ Odat qo'shish</button>
+        </form>
+        <div id="heatmap-container" class="heatmap-list"></div>
+      </div>
+    </main>
+
+    <!-- 2-SAHIFA: ODAT BOG'I -->
+    <main id="page-garden" class="tab-page">
+      <div class="white-card">
+        <div class="section-head">
+          <h2 id="h-garden-title">🌳 Mening Odat Bog'im (Jonli Tabiat)</h2>
+          <span id="sky-time-badge" class="pill-badge bg-blue">Osmon holati</span>
+        </div>
+        <p id="h-garden-desc" style="color: #64748b; margin-bottom: 20px;">Osmon real vaqtga qarab o'zgaradi.</p>
+        <div id="garden-grid" class="garden-grid"></div>
+      </div>
+    </main>
+
+    <!-- 3-SAHIFA: TIME TABLE -->
+    <main id="page-timetable" class="tab-page">
+      <div class="white-card">
+        <div class="section-head">
+          <h2 id="h-time-title">Kunlik Rejalar va Prioritetlar</h2>
+          <span id="plan-badge" class="pill-badge bg-purple">0 / 0 bajarildi</span>
+        </div>
+        <form id="plan-form" class="inline-form">
+          <input type="time" id="plan-time" value="09:00" required>
+          <select id="plan-priority">
+            <option value="high" id="opt-high">🔴 O'ta muhim</option>
+            <option value="medium" id="opt-med" selected>🟡 O'rtacha</option>
+            <option value="low" id="opt-low">🟢 Oddiy</option>
+          </select>
+          <input type="text" id="plan-input" placeholder="Reja nomini kiriting..." required>
+          <button type="submit" id="h-add-plan" class="action-btn bg-purple">+ Qo'shish</button>
+        </form>
+        <ul id="plan-list" class="plan-items"></ul>
+      </div>
+    </main>
+
+    <!-- 4-SAHIFA: POMODORO & AMBIENT -->
+    <main id="page-pomodoro" class="tab-page">
+      <div class="charts-grid">
+        <div class="white-card center-card">
+          <h2 id="h-pomo-title">⏱️ Moslashuvchan Pomodoro Taymer</h2>
+          <div class="pomo-modes">
+            <button class="mode-btn active" data-time="25">25m</button>
+            <button class="mode-btn" data-time="45">45m</button>
+            <button class="mode-btn" data-time="60">60m</button>
+            <button class="mode-btn" data-time="5">5m</button>
+          </div>
+          <div class="custom-time-box">
+            <input type="number" id="custom-pomo-min" min="1" max="300" placeholder="Daqiqa (masalan: 50)">
+            <button id="set-custom-pomo" class="action-btn bg-blue" style="padding: 10px 14px;">OK</button>
+          </div>
+          <div class="circle-box">
+            <svg width="210" height="210">
+              <circle class="ring-bg" r="90" cx="105" cy="105" stroke-width="14" fill="transparent"/>
+              <circle id="timer-ring" class="ring-fg" r="90" cx="105" cy="105" stroke-width="14" fill="transparent"/>
+            </svg>
+            <div class="ring-text">
+              <span id="timer-display">25:00</span>
+              <small id="timer-label">Fokus vaqti</small>
+            </div>
+          </div>
+          <div class="pomo-actions">
+            <button id="timer-toggle" class="action-btn bg-orange">▶ Boshlash</button>
+            <button id="timer-reset" class="action-btn bg-gray">↺ Qayta</button>
+          </div>
+        </div>
+
+        <div class="white-card">
+          <h2 id="h-sound-title">🎧 Fokus Tovushlari (Ambient)</h2>
+          <p id="h-sound-desc" style="color: #64748b; font-size: 0.9rem; margin: 10px 0 20px;">Tabiiy fon tovushlari:</p>
+          <div class="sound-list">
+            <div class="sound-item"><span id="snd-rain">🌧️ Yomg'ir tomchilari</span><button class="sound-toggle-btn" data-sound="rain">Yoqish</button></div>
+            <div class="sound-item"><span id="snd-ocean">🌊 Okean to'lqini</span><button class="sound-toggle-btn" data-sound="ocean">Yoqish</button></div>
+            <div class="sound-item"><span id="snd-wind">🔥 Kamin va shamol</span><button class="sound-toggle-btn" data-sound="wind">Yoqish</button></div>
+          </div>
+          <div style="margin-top: 24px; padding: 14px; background: #fff7ed; border-radius: 12px; border: 1px solid #fed7aa;">
+            <strong id="h-pomo-done">Tugallangan sessiyalar:</strong>
+            <span id="pomo-completed-count" style="font-size: 1.2rem; font-weight: 800; color: #ea580c; margin-left: 8px;">0 ta</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 5-SAHIFA: GRAFIKLAR -->
+    <main id="page-stats" class="tab-page">
+      <div class="charts-grid">
+        <div class="white-card"><h3 id="h-bar-title">📊 Odatlar bo'yicha bajarilish</h3><canvas id="barChart"></canvas></div>
+        <div class="white-card"><h3 id="h-line-title">📈 30 kunlik o'sish dinamikasi</h3><canvas id="lineChart"></canvas></div>
+      </div>
+    </main>
+
+    <!-- 6-SAHIFA: QADAMLAR & KALENDAR -->
+    <main id="page-steps" class="tab-page">
+      <div class="charts-grid">
+        <div class="white-card">
+          <div class="section-head"><h3 id="h-steps-title">👟 Kunlik Qadamlar</h3><span id="step-goal-badge" class="pill-badge bg-pink">Maqsad: 10,000</span></div>
+          <div class="step-display"><strong id="step-count-text">0</strong> <span id="h-steps-label">qadam</span></div>
+          <div class="progress-track"><div id="step-progress-bar" class="progress-bar bg-pink"></div></div>
+          <form id="step-form" class="inline-form">
+            <input type="number" id="step-input" placeholder="Qadam qo'shish..." min="1" required>
+            <button type="submit" id="h-add-step" class="action-btn bg-pink">+ Qo'shish</button>
+          </form>
+        </div>
+        <div class="white-card">
+          <div class="section-head"><h3 id="calendar-month-title">🗓️ Kalendar</h3><span id="selected-date-label" class="pill-badge bg-blue">Bugun</span></div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 7-SAHIFA: KUNDALIK & YUTUQLAR -->
+    <main id="page-journal" class="tab-page">
+      <div class="charts-grid">
+        <div class="white-card">
+          <h2 id="h-journal-title">📔 Kechki Sarhisob & Kayfiyat</h2>
+          <div class="mood-selector">
+            <button type="button" class="mood-btn active" data-mood="😄 A'lo">😄 A'lo</button>
+            <button type="button" class="mood-btn" data-mood="😐 O'rtacha">😐 O'rtacha</button>
+            <button type="button" class="mood-btn" data-mood="😔 Charchagan">😔 Charchagan</button>
+          </div>
+          <form id="journal-form" style="display: flex; flex-direction: column; gap: 10px;">
+            <textarea id="journal-text" rows="3" placeholder="Bugun nimani o'rgandingiz?..." required></textarea>
+            <button type="submit" id="h-save-journal" class="action-btn bg-indigo">💾 Saqlash</button>
+          </form>
+          <ul id="journal-list" class="journal-list"></ul>
+        </div>
+        <div class="white-card">
+          <h2 id="h-badge-title">🏆 Yutuqlar va Nishonlar</h2>
+          <div id="badges-grid" class="badges-grid"></div>
+          <hr style="margin: 22px 0; border: none; border-top: 1px solid #e2e8f0;">
+          <h3 id="h-backup-title">💾 Ma'lumotlarni Zaxiralash</h3>
+          <p id="h-backup-desc" style="color: #64748b; font-size: 0.85rem; margin: 6px 0 14px;">Backup:</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="export-btn" class="action-btn bg-blue">⬇️ Export</button>
+            <label class="action-btn bg-emerald" style="cursor: pointer; display: inline-block;" id="h-import-label">
+              ⬆️ Import
+              <input type="file" id="import-input" accept=".json" style="display: none;">
+            </label>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Profilni Boshqarish va Har Bir Foydalanuvchiga Alohida localStorage Kalit Tizimi -->
+  <script>
+    (function () {
+      const ACTIVE_PROFILE_KEY = "lifeos_active_profile";
+
+      function sanitizeProfileName(raw) {
+        if (!raw) return "";
+        return raw
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9а-яёўқғҳ_-]+/gi, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 24);
+      }
+
+      function ensureProfile() {
+        let profile = localStorage.getItem(ACTIVE_PROFILE_KEY);
+        if (!profile) {
+          const entered = prompt("LifeOS Pro'ga xush kelibsiz! Yangi yoki mavjud profilingiz uchun ism kiriting:");
+          profile = sanitizeProfileName(entered) || "guest";
+          localStorage.setItem(ACTIVE_PROFILE_KEY, profile);
+        }
+        return profile;
+      }
+
+      const currentProfile = ensureProfile();
+      window.LIFEOS_PROFILE = currentProfile;
+
+      // Har bir foydalanuvchi uchun unikal kalit yasovchi yordamchi funksiya
+      window.getUserStorageKey = function (baseKey) {
+        return `lifeos_user_${currentProfile}_${baseKey}`;
+      };
+
+      // Ekrandagi profil nomini yangilash va almashtirish tugmasini ulash
+      document.addEventListener("DOMContentLoaded", () => {
+        const nameEl = document.getElementById("current-profile-name");
+        const switchBtn = document.getElementById("switch-profile-btn");
+
+        if (nameEl) {
+          nameEl.textContent = currentProfile;
+        }
+
+        if (switchBtn) {
+          switchBtn.addEventListener("click", () => {
+            const nextInput = prompt(
+              `Hozirgi profil: "${currentProfile}".\nYangi yoki boshqa profil ismini kiriting:`
+            );
+            const nextProfile = sanitizeProfileName(nextInput);
+            if (!nextProfile) return;
+
+            localStorage.setItem(ACTIVE_PROFILE_KEY, nextProfile);
+            location.reload();
+          });
+        }
+      });
+
+      // Agar app.js global localStorage ishlatsa, foydalanuvchi kalitlariga yo'naltirish
+      const nativeStorage = window.localStorage;
+      const sharedKeys = new Set([ACTIVE_PROFILE_KEY, "lifeos_lang"]);
+
+      const storageProxy = new Proxy(nativeStorage, {
+        get(target, prop, receiver) {
+          if (prop === "getItem") {
+            return function (key) {
+              if (sharedKeys.has(key) || String(key).startsWith("lifeos_user_")) {
+                return target.getItem(key);
+              }
+              const scoped = target.getItem(window.getUserStorageKey(key));
+              return scoped !== null ? scoped : null;
+            };
+          }
+          if (prop === "setItem") {
+            return function (key, value) {
+              if (sharedKeys.has(key) || String(key).startsWith("lifeos_user_")) {
+                return target.setItem(key, value);
+              }
+              return target.setItem(window.getUserStorageKey(key), value);
+            };
+          }
+          if (prop === "removeItem") {
+            return function (key) {
+              if (sharedKeys.has(key) || String(key).startsWith("lifeos_user_")) {
+                return target.removeItem(key);
+              }
+              return target.removeItem(window.getUserStorageKey(key));
+            };
+          }
+          const value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        }
+      });
+
+      try {
+        Object.defineProperty(window, "localStorage", {
+          value: storageProxy,
+          configurable: true
+        });
+      } catch (e) {
+        // Ba'zi brauzerlarda window.localStorage read-only bo'lsa, app.js ichida getUserStorageKey() ishlatiladi
+      }
+    })();
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
